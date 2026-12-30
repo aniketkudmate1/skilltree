@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SkillTree — A gamified developer learning platform inspired by RPG skill trees. Track skills, complete missions, earn XP, unlock achievements, and level up." />
+  <title>SkillTree — Gamified Developer Learning Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Skip link for keyboard accessibility -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- First-Time Onboarding Overlay -->
+  <div id="onboarding-overlay" class="onboarding-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+    <div class="onboarding-card">
+      <div class="onboarding-glow" aria-hidden="true"></div>
+      <div class="onboarding-brand">
+        <span class="brand-mark brand-mark-lg" id="onboarding-logo"></span>
+        <span class="brand-name">SkillTree</span>
+      </div>
+      <h1 id="onboarding-title" class="onboarding-title">Begin Your Developer Journey</h1>
+      <p class="onboarding-subtitle">
+        Master HTML, CSS, JavaScript, and modern tooling like an RPG. Complete missions, unlock connected skills, earn XP, and level up right in your browser.
+      </p>
+
+      <form id="onboarding-form" class="onboarding-form" novalidate>
+        <div class="onboarding-preview">
+          <div id="onboarding-avatar" class="avatar avatar-xl" aria-hidden="true">AN</div>
+          <div class="onboarding-preview-meta">
+            <span class="preview-label">Level 1 · Novice Coder</span>
+            <span id="onboarding-preview-name" class="preview-name">Aniket</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="onboarding-name-input" class="form-label">Display Name</label>
+          <input
+            type="text"
+            id="onboarding-name-input"
+            class="form-input"
+            value="Aniket"
+            maxlength="24"
+            placeholder="Enter your display name"
+            autocomplete="off"
+            required
+          />
+          <p id="onboarding-name-error" class="form-error hidden" role="alert"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          <span>Start Learning Journey</span>
+          <span class="btn-icon" data-icon="arrow-right"></span>
+        </button>
+
+        <p class="onboarding-note">
+          <span data-icon="shield-check" class="inline-icon"></span>
+          No sign-up or password required. All progress is stored locally in this browser.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell" class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Responsive Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" id="sidebar-brand" data-nav="dashboard" aria-label="SkillTree Dashboard">
+          <span class="brand-mark" id="sidebar-logo"></span>
+          <span class="brand-text">
+            <span class="brand-name">SkillTree</span>
+            <span class="brand-tag">RPG Dev Platform</span>
+          </span>
+        </a>
+        <button
+          type="button"
+          id="sidebar-collapse-btn"
+          class="icon-btn sidebar-collapse-btn"
+          aria-label="Collapse sidebar"
+          aria-expanded="true"
+          title="Collapse sidebar"
+        >
+          <span data-icon="panel-left-close"></span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Sections">
+        <button type="button" class="nav-item active" data-nav="dashboard" aria-current="page" title="Dashboard">
+          <span class="nav-icon" data-icon="layout-dashboard"></span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="skill-tree" title="Skill Tree">
+          <span class="nav-icon" data-icon="git-branch"></span>
+          <span class="nav-label">Skill Tree</span>
+          <span class="nav-badge" id="nav-skills-badge">0/29</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="lessons" title="Lessons">
+          <span class="nav-icon" data-icon="book-open"></span>
+          <span class="nav-label">Lessons</span>
+          <span class="nav-badge" id="nav-lessons-badge">0/29</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="missions" title="Missions">
+          <span class="nav-icon" data-icon="target"></span>
+          <span class="nav-label">Missions</span>
+          <span class="nav-badge" id="nav-missions-badge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="achievements" title="Achievements">
+          <span class="nav-icon" data-icon="trophy"></span>
+          <span class="nav-label">Achievements</span>
+          <span class="nav-badge" id="nav-achievements-badge">0/6</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="profile" title="Profile">
+          <span class="nav-icon" data-icon="user"></span>
+          <span class="nav-label">Profile</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="settings" title="Settings">
+          <span class="nav-icon" data-icon="settings"></span>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-user" data-nav="profile" title="View profile">
+          <div id="sidebar-avatar" class="avatar avatar-sm" aria-hidden="true">AN</div>
+          <div class="sidebar-user-info">
+            <span id="sidebar-user-name" class="sidebar-user-name">Aniket</span>
+            <span id="sidebar-user-level" class="sidebar-user-level">Level 1 · 0 XP</span>
+          </div>
+          <span class="sidebar-user-chevron" data-icon="chevron-right"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="icon-btn mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
+            <span data-icon="menu"></span>
+          </button>
+          <div class="topbar-title-group">
+            <h1 id="page-title" class="page-title">Dashboard</h1>
+            <p id="page-subtitle" class="page-subtitle">Track your XP, missions, and developer progression</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="topbar-pill pill-streak" title="Current daily learning streak">
+            <span class="pill-icon" data-icon="flame"></span>
+            <span id="topbar-streak">0d</span>
+          </div>
+          <div class="topbar-pill pill-xp" title="Total lifetime XP">
+            <span class="pill-icon" data-icon="zap"></span>
+            <span id="topbar-xp">0 XP</span>
+          </div>
+          <button type="button" class="topbar-level-btn" data-nav="profile" title="View level and profile">
+            <span id="topbar-level">Lv 1</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Views -->
+      <main id="main-content" class="main-content" tabindex="-1">
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view active" aria-labelledby="page-title">
+          <div class="dashboard-hero card">
+            <div class="hero-content">
+              <div class="hero-eyebrow">
+                <span class="status-dot"></span>
+                <span id="dashboard-date">Local Progress Active</span>
+              </div>
+              <h2 id="dashboard-greeting" class="hero-title">Welcome back, Aniket</h2>
+              <p id="dashboard-motivation" class="hero-subtitle">
+                Every great developer starts with a single line of code. Complete a mission to build momentum.
+              </p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" data-nav="skill-tree">
+                  <span class="btn-icon" data-icon="git-branch"></span>
+                  <span>Explore Skill Tree</span>
+                </button>
+                <button type="button" class="btn btn-secondary" data-nav="missions">
+                  <span class="btn-icon" data-icon="target"></span>
+                  <span>View Missions</span>
+                </button>
+              </div>
+            </div>
+            <div class="hero-level-emblem" aria-label="Current level">
+              <div class="level-ring">
+                <svg class="level-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="level-ring-track" cx="60" cy="60" r="52"></circle>
+                  <circle id="hero-level-ring-progress" class="level-ring-fill" cx="60" cy="60" r="52"></circle>
+                </svg>
+                <div class="level-ring-center">
+                  <span class="level-ring-caption">LEVEL</span>
+                  <span id="hero-level-number" class="level-ring-value">1</span>
+                </div>
+              </div>
+              <span id="hero-rank-title" class="hero-rank-label">Novice Coder</span>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="stats-grid">
+            <article class="stat-card card">
+              <div class="stat-icon stat-icon-purple" data-icon="zap"></div>
+              <div class="stat-body">
+                <span class="stat-label">Total XP</span>
+                <span id="stat-total-xp" class="stat-value">0</span>
+                <span class="stat-meta">Lifetime earned</span>
+              </div>
+            </article>
+            <article class="stat-card card">
+              <div class="stat-icon stat-icon-cyan" data-icon="shield"></div>
+              <div class="stat-body">
+                <span class="stat-label">Current Level</span>
+                <span id="stat-level" class="stat-value">1</span>
+                <span id="stat-rank-meta" class="stat-meta">Novice Coder</span>
+              </div>
+            </article>
+            <article class="stat-card card">
+              <div class="stat-icon stat-icon-blue" data-icon="check-circle"></div>
+              <div class="stat-body">
+                <span class="stat-label">Completed Missions</span>
+                <span id="stat-missions" class="stat-value">0</span>
+                <span id="stat-missions-meta" class="stat-meta">0 active cycle</span>
+              </div>
+            </article>
+            <article class="stat-card card">
+              <div class="stat-icon stat-icon-amber" data-icon="flame"></div>
+              <div class="stat-body">
+                <span class="stat-label">Learning Streak</span>
+                <span id="stat-streak" class="stat-value">0 days</span>
+                <span id="stat-streak-meta" class="stat-meta">Best: 0 days</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- XP Progress Bar Card -->
+          <section class="card xp-progress-card" aria-label="XP progress">
+            <div class="xp-card-header">
+              <div>
+                <h3 class="card-title">Level Progression</h3>
+                <p id="xp-card-subtitle" class="card-subtitle">100 XP remaining to reach Level 2</p>
+              </div>
+              <div class="xp-card-numbers">
+                <span id="xp-current-level-val" class="mono accent-cyan">0</span>
+                <span class="xp-sep">/</span>
+                <span id="xp-next-level-val" class="mono">100 XP</span>
+              </div>
+            </div>
+            <div class="progress-track progress-track-lg" role="progressbar" id="dashboard-xp-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Level XP progress">
+              <div id="dashboard-xp-fill" class="progress-fill progress-fill-xp" style="width: 0%"></div>
+            </div>
+            <div class="xp-card-footer">
+              <span id="xp-footer-left">Level 1 · Novice Coder</span>
+              <span id="xp-footer-pct" class="mono">0%</span>
+              <span id="xp-footer-right">Level 2 · Novice Coder</span>
+            </div>
+          </section>
+
+          <!-- Lower Two-Column Grid -->
+          <div class="dashboard-lower-grid">
+            <!-- Continue Learning -->
+            <section class="card continue-card" aria-label="Continue learning">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Continue Learning</h3>
+                  <p class="card-subtitle">Your active path & recommended next mission</p>
+                </div>
+                <span id="continue-path-badge" class="badge badge-cyan">HTML Path</span>
+              </div>
+
+              <div class="continue-path-progress">
+                <div class="progress-label-row">
+                  <span id="continue-path-name">HTML Fundamentals</span>
+                  <span id="continue-path-count" class="mono">0 / 6 skills</span>
+                </div>
+                <div class="progress-track">
+                  <div id="continue-path-fill" class="progress-fill progress-fill-cyan" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div id="continue-next-skill" class="recommended-box"></div>
+              <div id="continue-next-mission" class="recommended-box recommended-box-mission"></div>
+            </section>
+
+            <!-- Recent Activity -->
+            <section class="card activity-card" aria-label="Recent activity">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Recent Activity</h3>
+                  <p class="card-subtitle">Latest skills, missions & achievements</p>
+                </div>
+                <span class="badge badge-neutral" id="activity-count-badge">0 entries</span>
+              </div>
+              <div id="recent-activity-list" class="activity-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 2. SKILL TREE VIEW -->
+        <section id="view-skill-tree" class="view" aria-labelledby="page-title">
+          <!-- Category Progress Strip -->
+          <div class="category-progress-grid" id="skill-category-progress"></div>
+
+          <!-- Controls & Legend -->
+          <div class="card toolbar-card">
+            <div class="filter-pills" role="tablist" aria-label="Skill tree paths">
+              <button type="button" class="filter-pill active" data-path-filter="all" role="tab" aria-selected="true">All Paths</button>
+              <button type="button" class="filter-pill" data-path-filter="html" role="tab" aria-selected="false">HTML</button>
+              <button type="button" class="filter-pill" data-path-filter="css" role="tab" aria-selected="false">CSS</button>
+              <button type="button" class="filter-pill" data-path-filter="js" role="tab" aria-selected="false">JavaScript</button>
+              <button type="button" class="filter-pill" data-path-filter="advanced" role="tab" aria-selected="false">Advanced</button>
+            </div>
+            <div class="tree-legend" aria-label="Node status legend">
+              <span class="legend-item"><span class="legend-dot legend-completed"></span> Completed</span>
+              <span class="legend-item"><span class="legend-dot legend-available"></span> Available</span>
+              <span class="legend-item"><span class="legend-dot legend-locked"></span> Locked</span>
+            </div>
+          </div>
+
+          <!-- Interactive Branching Tree Canvas -->
+          <div class="card skill-tree-card">
+            <div class="skill-tree-scroll" id="skill-tree-scroll">
+              <div class="skill-tree-canvas" id="skill-tree-canvas">
+                <svg id="skill-tree-links" class="skill-tree-links" aria-hidden="true"></svg>
+                <div id="skill-tree-paths" class="skill-tree-paths"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2B. LESSONS CURRICULUM VIEW -->
+        <section id="view-lessons" class="view" aria-labelledby="page-title">
+          <div class="card lessons-overview-card">
+            <div class="lessons-overview-left">
+              <span class="badge badge-cyan" id="lessons-overview-badge">0 / 29 Completed</span>
+              <h2 class="card-title">Structured Learning Path</h2>
+              <p class="card-subtitle">Start with <strong>HTML Basics</strong> and work through hands-on lessons, live coding challenges, and quizzes to unlock your Skill Tree.</p>
+            </div>
+            <div class="lessons-overview-actions">
+              <div class="lessons-overview-progress">
+                <div class="progress-label-row">
+                  <span>Course Progress</span>
+                  <span id="lessons-overview-pct" class="mono">0%</span>
+                </div>
+                <div class="progress-track progress-track-lg">
+                  <div id="lessons-overview-fill" class="progress-fill progress-fill-xp" style="width: 0%"></div>
+                </div>
+              </div>
+              <button type="button" id="lessons-continue-btn" class="btn btn-primary">
+                <span class="btn-icon" data-icon="play"></span>
+                <span>Start First Lesson</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card toolbar-card">
+            <div class="filter-pills" role="tablist" aria-label="Lesson path filters">
+              <button type="button" class="filter-pill active" data-lesson-filter="all" role="tab" aria-selected="true">All Paths (29)</button>
+              <button type="button" class="filter-pill" data-lesson-filter="html" role="tab" aria-selected="false">HTML (6)</button>
+              <button type="button" class="filter-pill" data-lesson-filter="css" role="tab" aria-selected="false">CSS (8)</button>
+              <button type="button" class="filter-pill" data-lesson-filter="js" role="tab" aria-selected="false">JavaScript (11)</button>
+              <button type="button" class="filter-pill" data-lesson-filter="advanced" role="tab" aria-selected="false">Advanced (4)</button>
+            </div>
+          </div>
+
+          <div id="lessons-path-list" class="lessons-path-list"></div>
+        </section>
+
+        <!-- 2C. INTERACTIVE LESSON WORKSPACE VIEW -->
+        <section id="view-lesson" class="view" aria-labelledby="lesson-title">
+          <div class="lesson-topbar-row">
+            <button type="button" class="btn btn-secondary btn-sm" data-nav="lessons">
+              <span class="btn-icon" data-icon="arrow-left"></span>
+              <span>All Lessons</span>
+            </button>
+            <div class="lesson-step-progress" id="lesson-step-progress"></div>
+          </div>
+
+          <article class="card lesson-hero-card">
+            <div class="lesson-hero-meta" id="lesson-hero-badges"></div>
+            <h2 id="lesson-title" class="lesson-title">HTML Basics</h2>
+            <p id="lesson-summary" class="lesson-summary"></p>
+            <div class="lesson-progress-strip">
+              <div class="progress-label-row" style="margin-bottom: 6px;">
+                <span>Lesson Progress</span>
+                <span id="lesson-progress-label" class="mono">0 / 2 milestones</span>
+              </div>
+              <div class="progress-track">
+                <div id="lesson-progress-fill" class="progress-fill progress-fill-xp" style="width: 0%"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson Section Tabs -->
+          <div class="card lesson-tabs-card">
+            <div class="lesson-tabs" role="tablist" aria-label="Lesson sections">
+              <button type="button" class="lesson-tab active" data-lesson-tab="learn" role="tab" aria-selected="true">
+                <span class="lesson-tab-num">1</span>
+                <span>Learn</span>
+              </button>
+              <button type="button" class="lesson-tab" data-lesson-tab="practice" role="tab" aria-selected="false">
+                <span class="lesson-tab-num">2</span>
+                <span>Code Playground &amp; Challenge</span>
+                <span class="lesson-tab-status" id="lesson-tab-practice-status"></span>
+              </button>
+              <button type="button" class="lesson-tab" data-lesson-tab="quiz" role="tab" aria-selected="false">
+                <span class="lesson-tab-num">3</span>
+                <span>Quiz</span>
+                <span class="lesson-tab-status" id="lesson-tab-quiz-status"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab 1: Learn -->
+          <div id="lesson-panel-learn" class="lesson-panel active" role="tabpanel">
+            <div class="card">
+              <h3 class="lesson-section-title">Key Concepts</h3>
+              <div id="lesson-concepts-grid" class="lesson-concepts-grid"></div>
+            </div>
+
+            <div class="card">
+              <h3 class="lesson-section-title">Syntax &amp; Code Examples</h3>
+              <div id="lesson-examples-list" class="lesson-examples-list"></div>
+            </div>
+
+            <div class="card">
+              <h3 class="lesson-section-title">Common Mistakes Beginners Make</h3>
+              <div id="lesson-mistakes-list" class="lesson-mistakes-list"></div>
+            </div>
+
+            <div class="lesson-cta-bar card">
+              <div>
+                <h4 class="lesson-cta-title">Ready to try it yourself?</h4>
+                <p class="card-subtitle">Open the interactive code playground to run code live and complete the practice challenge (+20 XP).</p>
+              </div>
+              <button type="button" class="btn btn-primary" data-lesson-tab="practice">
+                <span>Go to Playground</span>
+                <span class="btn-icon" data-icon="arrow-right"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab 2: Code Playground & Practice Challenge -->
+          <div id="lesson-panel-practice" class="lesson-panel" role="tabpanel">
+            <div class="card challenge-card" id="lesson-challenge-card">
+              <div class="challenge-header">
+                <div>
+                  <span class="badge badge-purple">Practice Challenge · +20 XP</span>
+                  <h3 id="challenge-title" class="lesson-section-title" style="margin-top: 8px; margin-bottom: 4px;">Challenge</h3>
+                  <p id="challenge-instructions" class="card-subtitle"></p>
+                </div>
+                <span id="challenge-status-badge" class="badge badge-neutral">Not Passed</span>
+              </div>
+              <details class="challenge-hint-details">
+                <summary>Need a hint?</summary>
+                <pre id="challenge-hint-text" class="challenge-hint-code"></pre>
+              </details>
+            </div>
+
+            <div class="playground-grid">
+              <!-- Editor Column -->
+              <div class="card playground-pane">
+                <div class="playground-toolbar">
+                  <div class="editor-tabs" role="tablist" aria-label="Code language tabs">
+                    <button type="button" class="editor-tab active" data-editor-lang="html" role="tab" aria-selected="true">HTML</button>
+                    <button type="button" class="editor-tab" data-editor-lang="css" role="tab" aria-selected="false">CSS</button>
+                    <button type="button" class="editor-tab" data-editor-lang="js" role="tab" aria-selected="false">JS</button>
+                  </div>
+                  <div class="playground-actions">
+                    <button type="button" id="playground-reset-btn" class="btn btn-secondary btn-sm" title="Reset starter code">
+                      <span class="btn-icon" data-icon="rotate-ccw"></span>
+                      <span>Reset Code</span>
+                    </button>
+                    <button type="button" id="playground-run-btn" class="btn btn-primary btn-sm">
+                      <span class="btn-icon" data-icon="play"></span>
+                      <span>Run</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="editor-body">
+                  <label for="editor-html" class="sr-only">HTML Code Editor</label>
+                  <textarea id="editor-html" class="code-editor active" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Write HTML here..."></textarea>
+                  <label for="editor-css" class="sr-only">CSS Code Editor</label>
+                  <textarea id="editor-css" class="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Write CSS here..."></textarea>
+                  <label for="editor-js" class="sr-only">JavaScript Code Editor</label>
+                  <textarea id="editor-js" class="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Write JavaScript here..."></textarea>
+                </div>
+              </div>
+
+              <!-- Preview & Console Column -->
+              <div class="card playground-pane">
+                <div class="playground-toolbar">
+                  <span class="preview-title">
+                    <span class="inline-icon" data-icon="eye"></span>
+                    <span>Live Preview</span>
+                    <span class="badge badge-neutral" style="font-size: 0.65rem;">Sandboxed</span>
+                  </span>
+                  <button type="button" id="playground-clear-console-btn" class="btn btn-secondary btn-sm">Clear Console</button>
+                </div>
+                <div class="preview-frame-wrap">
+                  <iframe
+                    id="playground-preview"
+                    class="playground-preview"
+                    title="Live code preview sandbox"
+                    sandbox="allow-scripts"
+                  ></iframe>
+                </div>
+                <div class="playground-console">
+                  <div class="console-header">
+                    <span>Console Output</span>
+                    <span id="console-count" class="mono">0 logs</span>
+                  </div>
+                  <div id="console-output" class="console-output">
+                    <span class="console-empty">Press Run to execute your code and inspect console output.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Challenge Submission & Feedback -->
+            <div class="card challenge-submit-card">
+              <div class="challenge-submit-top">
+                <div>
+                  <h4 class="lesson-cta-title">Check Your Solution</h4>
+                  <p class="card-subtitle">Runs automated checks on your HTML, CSS, JavaScript, and console output.</p>
+                </div>
+                <button type="button" id="challenge-submit-btn" class="btn btn-primary">
+                  <span class="btn-icon" data-icon="check-circle"></span>
+                  <span>Submit &amp; Check Code</span>
+                </button>
+              </div>
+              <div id="challenge-feedback" class="challenge-feedback hidden" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Quiz -->
+          <div id="lesson-panel-quiz" class="lesson-panel" role="tabpanel">
+            <div class="card">
+              <div class="challenge-header">
+                <div>
+                  <span class="badge badge-cyan">Knowledge Check · +20 XP</span>
+                  <h3 class="lesson-section-title" style="margin-top: 8px; margin-bottom: 4px;">Lesson Quiz</h3>
+                  <p class="card-subtitle">Answer all questions and score at least 67% to pass. Explanations appear after you check your answers, and you can retry anytime.</p>
+                </div>
+                <span id="quiz-status-badge" class="badge badge-neutral">Not Attempted</span>
+              </div>
+              <div id="lesson-quiz-list" class="lesson-quiz-list"></div>
+              <div class="quiz-footer">
+                <div id="quiz-score-summary" class="quiz-score-summary"></div>
+                <div class="quiz-actions">
+                  <button type="button" id="quiz-retry-btn" class="btn btn-secondary hidden">Retry Quiz</button>
+                  <button type="button" id="quiz-submit-btn" class="btn btn-primary">Check Answers</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Prev / Next Lesson Bar -->
+          <div class="card lesson-nav-footer">
+            <button type="button" id="lesson-prev-btn" class="btn btn-secondary">
+              <span class="btn-icon" data-icon="arrow-left"></span>
+              <span>Previous Lesson</span>
+            </button>
+            <div id="lesson-completion-banner" class="lesson-completion-banner"></div>
+            <button type="button" id="lesson-next-btn" class="btn btn-primary">
+              <span>Next Lesson</span>
+              <span class="btn-icon" data-icon="arrow-right"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. MISSIONS VIEW -->
+        <section id="view-missions" class="view" aria-labelledby="page-title">
+          <div class="missions-summary-grid" id="missions-summary"></div>
+
+          <div class="card toolbar-card">
+            <div class="filter-pills" role="tablist" aria-label="Mission categories">
+              <button type="button" class="filter-pill active" data-mission-category="all" role="tab" aria-selected="true">All Missions</button>
+              <button type="button" class="filter-pill" data-mission-category="daily" role="tab" aria-selected="false">Daily</button>
+              <button type="button" class="filter-pill" data-mission-category="weekly" role="tab" aria-selected="false">Weekly</button>
+              <button type="button" class="filter-pill" data-mission-category="challenge" role="tab" aria-selected="false">Challenges</button>
+            </div>
+            <div class="filter-right">
+              <label for="mission-status-filter" class="sr-only">Filter by status</label>
+              <select id="mission-status-filter" class="form-select">
+                <option value="all">All statuses</option>
+                <option value="pending">Available</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="missions-cycle-banner" class="cycle-banner"></div>
+          <div id="missions-grid" class="missions-grid"></div>
+        </section>
+
+        <!-- 4. ACHIEVEMENTS VIEW -->
+        <section id="view-achievements" class="view" aria-labelledby="page-title">
+          <div class="card achievements-overview">
+            <div class="ach-overview-left">
+              <span class="badge badge-purple" id="ach-overview-badge">0 / 6 Unlocked</span>
+              <h2 class="card-title" id="ach-overview-title">Achievement Collection</h2>
+              <p class="card-subtitle">Milestones unlock automatically as you learn, complete missions, and keep your streak alive.</p>
+            </div>
+            <div class="ach-overview-progress">
+              <div class="progress-label-row">
+                <span>Collection Completion</span>
+                <span id="ach-overview-pct" class="mono">0%</span>
+              </div>
+              <div class="progress-track progress-track-lg">
+                <div id="ach-overview-fill" class="progress-fill progress-fill-purple" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="achievements-grid" class="achievements-grid"></div>
+        </section>
+
+        <!-- 5. PROFILE VIEW -->
+        <section id="view-profile" class="view" aria-labelledby="page-title">
+          <div class="card profile-hero-card">
+            <div class="profile-hero-left">
+              <div id="profile-avatar" class="avatar avatar-2xl" aria-hidden="true">AN</div>
+              <div class="profile-identity">
+                <div class="profile-name-row">
+                  <h2 id="profile-display-name" class="profile-name">Aniket</h2>
+                  <span id="profile-level-badge" class="badge badge-cyan">Level 1</span>
+                </div>
+                <p id="profile-rank-subtitle" class="profile-rank">Novice Coder</p>
+                <p id="profile-dates" class="profile-meta">Local profile stored in this browser</p>
+              </div>
+            </div>
+            <form id="profile-name-form" class="profile-edit-form" novalidate>
+              <label for="profile-name-input" class="form-label">Edit Display Name</label>
+              <div class="input-with-btn">
+                <input
+                  type="text"
+                  id="profile-name-input"
+                  class="form-input"
+                  maxlength="24"
+                  placeholder="Display name"
+                  required
+                />
+                <button type="submit" class="btn btn-primary">Save</button>
+              </div>
+              <p id="profile-name-error" class="form-error hidden" role="alert"></p>
+            </form>
+          </div>
+
+          <div class="stats-grid" id="profile-stats-grid"></div>
+
+          <div class="profile-lower-grid">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Learning Path Mastery</h3>
+                  <p class="card-subtitle">Skill completion across all four developer paths</p>
+                </div>
+              </div>
+              <div id="profile-path-mastery" class="mastery-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Learning Statistics</h3>
+                  <p class="card-subtitle">Detailed breakdown of your local journey</p>
+                </div>
+              </div>
+              <div id="profile-detail-stats" class="detail-stats-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 6. SETTINGS VIEW -->
+        <section id="view-settings" class="view" aria-labelledby="page-title">
+          <div class="settings-grid">
+            <!-- Profile Settings -->
+            <section class="card settings-card">
+              <div class="settings-card-header">
+                <div class="stat-icon stat-icon-cyan" data-icon="user"></div>
+                <div>
+                  <h2 class="card-title">Display Name</h2>
+                  <p class="card-subtitle">Personalize how SkillTree greets you across the dashboard</p>
+                </div>
+              </div>
+              <form id="settings-name-form" class="settings-form" novalidate>
+                <label for="settings-name-input" class="form-label">Display Name</label>
+                <div class="input-with-btn">
+                  <input
+                    type="text"
+                    id="settings-name-input"
+                    class="form-input"
+                    maxlength="24"
+                    placeholder="Enter display name"
+                    required
+                  />
+                  <button type="submit" class="btn btn-primary">Update Name</button>
+                </div>
+                <p id="settings-name-error" class="form-error hidden" role="alert"></p>
+              </form>
+            </section>
+
+            <!-- Audio / Preferences -->
+            <section class="card settings-card">
+              <div class="settings-card-header">
+                <div class="stat-icon stat-icon-purple" data-icon="volume-2"></div>
+                <div>
+                  <h2 class="card-title">Preferences</h2>
+                  <p class="card-subtitle">Control subtle synthesized UI sound effects</p>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <span class="setting-title">Sound Effects</span>
+                  <span class="setting-desc">Play subtle chimes when earning XP, unlocking skills, or levelling up.</span>
+                </div>
+                <label class="toggle-switch" aria-label="Toggle sound effects">
+                  <input type="checkbox" id="settings-sound-toggle" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <span class="setting-title">Test Sound Chime</span>
+                  <span class="setting-desc">Preview the audio cue used for rewards.</span>
+                </div>
+                <button type="button" id="settings-test-sound-btn" class="btn btn-secondary btn-sm">
+                  <span class="btn-icon" data-icon="play"></span>
+                  <span>Play Preview</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Local Storage Notice -->
+            <section class="card settings-card">
+              <div class="settings-card-header">
+                <div class="stat-icon stat-icon-blue" data-icon="database"></div>
+                <div>
+                  <h2 class="card-title">Local Browser Storage</h2>
+                  <p class="card-subtitle">Honest privacy-first local persistence</p>
+                </div>
+              </div>
+              <p class="settings-info-text">
+                SkillTree runs entirely in your browser with no backend server, database, or cloud account. Each browser stores its own independent progress in <code>localStorage</code>. Progress does not sync across different devices or browsers.
+              </p>
+              <div class="storage-meta-bar">
+                <span>LocalStorage Key: <code>skilltree_app_state_v1</code></span>
+                <span id="settings-storage-size" class="mono">0 KB</span>
+              </div>
+            </section>
+
+            <!-- Data Management / Danger Zone -->
+            <section class="card settings-card settings-danger-card">
+              <div class="settings-card-header">
+                <div class="stat-icon stat-icon-rose" data-icon="alert-triangle"></div>
+                <div>
+                  <h2 class="card-title">Reset &amp; Defaults</h2>
+                  <p class="card-subtitle">Safely manage preferences or restart your progress</p>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <span class="setting-title">Restore Default Settings</span>
+                  <span class="setting-desc">Resets sound and sidebar preferences without deleting your XP or skills.</span>
+                </div>
+                <button type="button" id="restore-defaults-btn" class="btn btn-secondary">
+                  Restore Defaults
+                </button>
+              </div>
+
+              <div class="setting-row setting-row-danger">
+                <div>
+                  <span class="setting-title">Reset All Learning Progress</span>
+                  <span class="setting-desc">Permanently clears XP, level, completed missions, unlocked skills, achievements, streak, and activity in this browser.</span>
+                </div>
+                <button type="button" id="reset-progress-btn" class="btn btn-danger">
+                  <span class="btn-icon" data-icon="trash-2"></span>
+                  <span>Reset Progress</span>
+                </button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail Modal (for Skill Node details & Mission details) -->
+  <div id="detail-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div id="detail-modal-badges" class="modal-badges"></div>
+        <button type="button" id="detail-modal-close" class="icon-btn" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div id="detail-modal-body" class="modal-body"></div>
+      <div id="detail-modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal-overlay" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-message">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div class="confirm-icon-wrap" id="confirm-modal-icon"></div>
+        <button type="button" id="confirm-modal-close" class="icon-btn" aria-label="Close dialog">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <h2 id="confirm-modal-title" class="modal-title">Confirm Action</h2>
+        <p id="confirm-modal-message" class="modal-text">Are you sure you want to continue?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="confirm-modal-cancel" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirm-modal-accept" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level-Up Celebration Overlay -->
+  <div id="levelup-overlay" class="modal-overlay levelup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="levelup-title">
+    <div class="levelup-card">
+      <div class="levelup-rays" aria-hidden="true"></div>
+      <div class="levelup-badge-ring">
+        <span class="levelup-crown" data-icon="award"></span>
+      </div>
+      <span class="levelup-eyebrow">LEVEL UP</span>
+      <h2 id="levelup-title" class="levelup-level">Level 2</h2>
+      <p id="levelup-rank" class="levelup-rank">Novice Coder</p>
+      <p id="levelup-desc" class="levelup-desc">Awesome work! You reached a new developer tier.</p>
+      <button type="button" id="levelup-close-btn" class="btn btn-primary btn-lg">
+        <span>Continue Journey</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="lessons-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
